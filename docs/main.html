@@ -1,0 +1,58 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>RAFT 助手</title>
+<link rel="stylesheet" href="assets/style.css">
+</head>
+<body>
+<nav class="site">
+<a href="main.html" class="here">首页</a><a href="usage.html">使用说明</a><a href="memory.html">定向校准</a><a href="config.html">配置参考</a><a href="optimization.html">数据分析与验证</a><a href="principle-risk.html">原理与边界</a>
+</nav>
+<h1>RAFT 助手</h1>
+<p class="muted">v1.10 · 2026-11-19 · Unity Mono x64 定向读取 · 咬钩特征已核验批准</p>
+
+<div class="note"><strong>自动钓鱼已解锁。</strong>2026-11-19 游戏电脑实测的 6 轮定向校准证据通过四路对抗审查：同一 Bobber 对象 6/6 轮在咬钩时 <code>fish_on_hook</code> 字段 0→1 翻转，布局与字段偏移已核验并写入配置。以后每次开游戏直接按 <kbd>F8</kbd> 即可自动钓鱼；程序后台自动预加载定位，无需再次校准。<a href="optimization.html">查看证据审查与数据分析</a>。</div>
+
+<h2>现在怎么用</h2>
+<ol>
+<li>把新的 <code>RAFT助手.exe</code> 和 <code>config.json</code> 一起复制到游戏电脑（config.json 里已带核验信息，不能只换 exe）。</li>
+<li>启动 exe，进入游戏。工具会<b>自动在后台定位</b> Bobber 内存特征（约半分钟，全自动，日志与悬浮窗有提示）。</li>
+<li>手持鱼竿按 <kbd>F8</kbd>：抛竿 → 读内存咬钩状态 → 收竿 → 自动重抛，全程挂机。</li>
+<li><kbd>F6</kbd> E 连点、<kbd>F7</kbd> 左键连点、<kbd>F3</kbd>/<kbd>F4</kbd> 调速、<kbd>F11</kbd> 悬浮窗、<kbd>F1</kbd> 急停。</li>
+</ol>
+<p>只有当游戏大版本更新改了内部结构时，F8 会提示布局不符，那时才需要重新校准一次（<kbd>F2</kbd>）。结构没变的话，即使重新校准也会<b>自动批准</b>，不用再发回数据。</p>
+
+<h2>热键</h2>
+<table>
+<thead><tr><th>热键</th><th>普通模式</th><th>校准模式</th></tr></thead>
+<tbody>
+<tr><td>F1</td><td>紧急停止（隔离在功能簇之外，防误按）</td><td>停止校准</td></tr>
+<tr><td>F2</td><td>开启钓鱼定向校准</td><td>结束或确认退出校准</td></tr>
+<tr><td>F3 / F4</td><td colspan="2">连点速度 加速 / 减速</td></tr>
+<tr><td>F5</td><td colspan="2">空闲（功能再按一次即可停止，急停用 F1）</td></tr>
+<tr><td>F6</td><td>E 连点</td><td>无作用</td></tr>
+<tr><td>F7</td><td>左键连点</td><td>无作用</td></tr>
+<tr><td>F8</td><td>自动钓鱼（已核验）</td><td>试钓一竿</td></tr>
+<tr><td>F9</td><td>无作用（平静标记专用）</td><td>备用平静标记</td></tr>
+<tr><td>F10</td><td>无作用（标记键专用）</td><td>游戏提示出现时标记并收竿</td></tr>
+<tr><td>F11</td><td colspan="2">悬浮窗 显示/隐藏</td></tr>
+<tr><td>F12</td><td colspan="2">禁用（Steam 截图键）</td></tr>
+</tbody>
+</table>
+<p class="muted">自动行走功能（原 F9）已按需求移除；F9 现在只作校准内的平静标记。</p>
+
+<h2>本版要点</h2>
+<ul>
+<li><strong>已核验咬钩特征</strong>：Assembly-CSharp.Bobber 的 <code>fish_on_hook</code>（偏移 97）、<code>active</code>（96）、<code>fish_escaped</code>（98）、<code>owner</code>（88）、<code>native</code>（16），实例大小 104。</li>
+<li><strong>每竿毫秒级选对象</strong>：上一版每竿全量扫描 5.3GB（约 22 秒），选对象时已经落在咬钩窗口内，第一口会系统性漏掉。本版改为增量点读 + 响应证据判定，全量扫描只在必要时发生。</li>
+<li><strong>后台预加载</strong>：Raft 一运行就自动定位，按 F8 立即抛竿，不用等待扫描。</li>
+<li><strong>自动批准</strong>：以后重新校准若布局与已批准的一致，工具自己更新核验记录并提示 F8 可用；不一致才需要发回 <code>内存特征候选.json</code> 人工核验。</li>
+<li><strong>移除自动行走</strong>：按你的要求删除。</li>
+<li><strong>键位重排</strong>：急停 F1 隔离在常用簇之外；常用功能 F6 E连点 / F7 左键连点 / F8 自动钓鱼 连续一排；校准按钓鱼顺序 F8 试钓 / F9 平静 / F10 标记并收竿 连续一排；F5 空闲；所有提示语与面板键名跟随配置动态显示，改键不用改程序。</li>
+</ul>
+
+<p><a href="usage.html">使用说明</a> · <a href="memory.html">定向校准</a> · <a href="config.html">配置参考</a> · <a href="optimization.html">数据分析与验证</a> · <a href="principle-risk.html">原理与边界</a></p>
+</body>
+</html>

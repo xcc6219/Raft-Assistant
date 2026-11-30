@@ -1,0 +1,55 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>配置参考 · RAFT 助手</title>
+<link rel="stylesheet" href="assets/style.css">
+</head>
+<body>
+<nav class="site">
+<a href="main.html">首页</a><a href="usage.html">使用说明</a><a href="memory.html">定向校准</a><a href="config.html" class="here">配置参考</a><a href="optimization.html">数据分析与验证</a><a href="principle-risk.html">原理与边界</a>
+</nav>
+<h1>配置参考</h1>
+<p>只编辑根目录 <code>config.json</code>；<code>main/configs/config.json</code> 是随包默认值，修改后重启。两个功能绑定同一按键会被启动校验拒绝（防按键冲突）；提示语与悬浮窗键名全部从配置动态生成。</p>
+
+<h2>热键（v1.10）</h2>
+<table>
+<thead><tr><th>名称</th><th>默认键</th><th>用途</th></tr></thead>
+<tbody>
+<tr><td>e_tap</td><td>F6</td><td>E 连点（种地/投料）开/关</td></tr>
+<tr><td>fishing</td><td>F8</td><td>自动钓鱼 开/关；校准模式=试钓一竿</td></tr>
+<tr><td>calm</td><td>F9</td><td>平静标记：仅钓鱼校准内使用，普通模式无作用</td></tr>
+<tr><td>bite</td><td>F10</td><td>标记咬钩并收竿：仅钓鱼校准内使用，普通模式无作用</td></tr>
+<tr><td>clicker</td><td>F7</td><td>左键连点 开/关</td></tr>
+<tr><td>calibration</td><td>F2</td><td>钓鱼定向校准 开/关</td></tr>
+<tr><td>stop</td><td>F1</td><td>紧急停止全部功能及校准（隔离在最左端，远离常用功能键）</td></tr>
+<tr><td>hud / speed_up / speed_down</td><td>F11 / F3 / F4</td><td>悬浮窗 / 加速 / 减速</td></tr>
+</tbody>
+</table>
+
+<h2>普通钓鱼（fishing.memory）</h2>
+<p><code>fishing.memory</code> 仅保留 <code>enabled</code>、<code>process_names</code>、<code>validation</code>。旧 address/type/bite_when/signature/process_id 等鱼钩裸地址设置不再使用；<code>hotbar_memory</code> 数量读取是独立功能，不受此项清理影响。</p>
+<table>
+<thead><tr><th>validation 字段</th><th>要求</th></tr></thead>
+<tbody>
+<tr><td>approved / validated_rounds</td><td>严格 true、至少六个独立清楚正轮；新校准提案默认 false，不能自己当作已核验结果</td></tr>
+<tr><td>abi / class_name / assembly</td><td>与当前进程动态解析结果完全一致</td></tr>
+<tr><td>instance_size / offsets</td><td>实例大小与五个字段偏移完整匹配，且每个偏移不越界（offset+宽度 ≤ instance_size）；偏移不等于绝对地址</td></tr>
+<tr><td>owner_hint</td><td>必填 process_id/owner 正整数；只同 PID 使用，跨 PID 忽略，仅用于响应候选中消歧</td></tr>
+</tbody>
+</table>
+<div class="note"><strong>当前 validation 已批准</strong>（2026-11-19 实测 6 轮核验）：Assembly-CSharp.Bobber，实例 104，偏移 native=16 / owner=88 / active=96 / fish_on_hook=97 / fish_escaped=98，validated_rounds=6。这是布局描述，不含跨进程地址；每次启动都动态重新定位。</div>
+
+<h2>自动更新策略</h2>
+<p>重新校准达到六轮一致后：磁盘上 validation 仍 approved 且布局一致 → 自动写入新轮数与 owner_hint；布局不一致或磁盘已撤销 → 拒绝自动写入，按人工核验流程发回 JSON。自动写入只改 <code>fishing.memory.validation</code> 一个键，临时文件 + fsync + 原子替换，写入前用完整配置校验复核并检查文件未被外部修改；任何失败都只记日志、不影响校准继续。</p>
+
+<h2>定向校准</h2>
+<p><code>memory_calibration.max_unmatched_rounds</code> 默认 3：连续不能得到单一、非歧义、非零 owner 正轮时停止。原 <code>max_snapshot_mb</code> 和 <code>max_candidates</code> 已移除，不再靠扩大盲筛预算定位。</p>
+<p>平静采样首轮全量扫描，后续增量点读；拿不到本竿响应证据时同轮全量复核。元数据与对象搜索有固定读取、命中及对象大小边界，并保存是否完整。失败大块会降为 4KB 页恢复读取并逐页记账，不会静默丢掉整块；失败页会在后续快速路径中重扫。</p>
+
+<h2>其他设置</h2>
+<p><code>detect.consecutive/poll_ms</code> 控制布尔字段连续确认与轮询；<code>settle_ms</code> 是抛竿稳定等待，<code>after_hook.wait_ms</code> 是收线动画等待。装备/鱼饵模板、E 连点与补给、窗口守卫、人性化间隔、悬浮窗和日志设置保留。<code>misc.walk_key</code> 已随自动行走移除；<code>misc.clicker_key</code> 保留。</p>
+<p><a href="main.html">返回文档首页</a></p>
+</body>
+</html>

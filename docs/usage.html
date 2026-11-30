@@ -1,0 +1,54 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>使用说明 · RAFT 助手</title>
+<link rel="stylesheet" href="assets/style.css">
+</head>
+<body>
+<nav class="site">
+<a href="main.html">首页</a><a href="usage.html" class="here">使用说明</a><a href="memory.html">定向校准</a><a href="config.html">配置参考</a><a href="optimization.html">数据分析与验证</a><a href="principle-risk.html">原理与边界</a>
+</nav>
+<h1>使用说明</h1>
+<p class="muted">v1.10 · 2026-11-19</p>
+
+<h2>启动与检查</h2>
+<p>双击根目录 <code>RAFT助手.exe</code>，无需安装 Python。配置文件 <code>config.json</code> 必须与 exe 放在同一目录（里面带已核验的钓鱼特征）。<code>scripts/自检.bat</code> 会执行受控内存自检和实际窗口启动检查。退出使用悬浮窗「退 出」按钮或控制台 Ctrl+C。</p>
+
+<h2>后台预加载</h2>
+<p>启动后工具自动等待 Raft 进程：出现后全自动定位 Bobber 布局并发现对象（约半分钟，纯读取），完成后日志提示「<code>预加载已就绪，按 F8 可立即抛竿</code>」。等待期间 E 连点、左键连点不受影响。游戏重启后自动重新定位，无需任何操作。</p>
+
+<h2>普通自动钓鱼（已核验）</h2>
+<p>手持鱼竿按 <kbd>F8</kbd>：启动同步（点右键取消残留线）→ 抛竿 → 每竿毫秒级点读本竿对象 → 咬钩连续确认 → 收竿 → 自动重抛。本竿内持续核对地址、vtable、native、owner 与 PID；对象销毁、更换、读取失败、失焦和 F1 都会阻止继续点击，不会退化为像素检测或猜地址。</p>
+<ul>
+<li>选中本竿对象要求<b>响应证据</b>：新地址（且 active=1、owner 非 0）、身份变化、owner 变化或 active 0→1；已核验的 owner 提示只在响应候选中消歧，提示失效时回退唯一响应对象；候选不唯一先全量复核一次，仍不唯一才停止。</li>
+<li>每次开启重新验证类型与进程；同一次游戏会话内复用预加载布局（经类名与 vtable 回指活体校验），不重复扫描元数据。</li>
+</ul>
+
+<h2>重新校准（仅游戏更新后需要）</h2>
+<p>正常情况不需要任何校准。仅当游戏更新导致内部结构变化时，F8 会提示「布局与审核描述不符」，此时按 <kbd>F2</kbd> 定向校准：F8 试钓、看到咬钩提示按 F10 标记并收竿、重复 6 轮、F2 结束。</p>
+<ul>
+<li>布局与已批准的一致 → 工具<b>自动更新</b>核验记录（更新轮数与 owner 提示），F2 结束后 F8 直接可用，不用发回数据。</li>
+<li>布局变化（游戏大更新）→ 把根目录 <code>内存特征候选.json</code> 和 <code>运行日志.log</code> 发回核验，人工批准后才启用。<a href="memory.html">查看详细步骤</a>。</li>
+</ul>
+
+<h2>其他功能</h2>
+<p>普通模式 F6 E 连点，F7 左键连点，F8 自动钓鱼，F3/F4 调速，F11 悬浮窗，F1 急停。F9 平静、F10 标记并收竿是校准专用键，普通模式无作用；F5 空闲不用。再按一次功能键即可停止对应功能。</p>
+<p>键位可在 config.json 中修改；两个功能绑定同一按键时启动校验会拒绝，避免按键冲突。提示语和悬浮窗会跟随配置自动显示新键名。</p>物品模板坐标与槽位采集脚本保留；没有模板时使用当前手持工具，不能自动保证手里就是鱼竿。</p>
+
+<h2>遇到问题</h2>
+<table>
+<thead><tr><th>状态</th><th>操作</th></tr></thead>
+<tbody>
+<tr><td>F8 提示「布局与审核描述不符」</td><td>游戏可能更新了内部结构：按 F2 重新校准 6 轮，布局没变会自动批准；变了发回 JSON 核验。</td></tr>
+<tr><td>F8 提示「本竿可归属对象有 N 个」</td><td>响应对象不唯一：已自动全量复核一次，仍不唯一才停止。检查是否多人联机且同时抛竿，稍后重开 F8。</td></tr>
+<tr><td>按 F8 后无反应</td><td>确认游戏在前台、手持鱼竿；看运行日志里的钓鱼行。预加载未完成时第一次 F8 可能稍慢。</td></tr>
+<tr><td>校准中 F9/F10 提示「校准已停止」</td><td>这是保留门控；按 F2 明确退出或重新开始。</td></tr>
+<tr><td>悬浮窗没出现</td><td>看日志是否有「启动降级」；控制台模式连按两次 F1 退出。</td></tr>
+</tbody>
+</table>
+
+<p><a href="main.html">返回文档首页</a></p>
+</body>
+</html>

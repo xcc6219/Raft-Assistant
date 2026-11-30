@@ -1,0 +1,31 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>原理与边界 · RAFT 助手</title>
+<link rel="stylesheet" href="assets/style.css">
+</head>
+<body>
+<nav class="site">
+<a href="main.html">首页</a><a href="usage.html">使用说明</a><a href="memory.html">定向校准</a><a href="config.html">配置参考</a><a href="optimization.html">数据分析与验证</a><a href="principle-risk.html" class="here">原理与边界</a>
+</nav>
+<h1>原理与边界</h1>
+<p>仅读取 Windows 游戏进程内存，键鼠操作走 SendInput；不写游戏内存、不注入、不修改游戏文件。咬钩状态读取不依赖截图。</p>
+
+<h2>类型、对象与玩家归属分别验证</h2>
+<p>字段、所属类、程序集、继承与 vtable 关系通过后，只说明布局来源可信；不自动证明哪个对象属于当前玩家。所有对象候选都保留，身份、owner 和实际 0→1 配对再单独核对。本竿对象必须携带相对抛竿前的响应证据（新地址且 active=1/owner 非 0、身份或 owner 变化、active 0→1），已核验的 owner 提示只在响应候选中消歧；候选不唯一会全量复核后明确停止，不任取首个。</p>
+<p>实现参照 <a href="https://github.com/mono/mono/blob/main/mono/metadata/class-internals.h">Mono 的字段与 vtable 定义</a>，固定运行时头部仅支持已由真实快照核对的 Mono x64 ABI。对象字段偏移取自当前进程元数据；不匹配就退出，不套旧地址。</p>
+
+<h2>避免循环验证</h2>
+<p>等待观测不自动收竿，也不自动形成 bite 标签。校准标记键（F10）仍以人的游戏提示为准；观测记录显示字段翻转早于标记点击，协议要求标记前不要手动点击。新 JSON 始终保留 diagnostic_only、verified=false、auto_enable=false；历史非空也不代表当前有效。</p>
+
+<h2>自动批准边界（v1.10）</h2>
+<p>六轮一致证据只有在「磁盘上 validation 仍 approved 且布局完全一致」时才自动更新轮数与 owner 提示——即只刷新已有批准，不产生新信任。磁盘批准被撤销、布局被修改或文件被外部替换时一律拒绝自动写入，回到人工核验。首次批准（磁盘无 approved）与布局变化后的批准仍需人工完成。</p>
+
+<h2>实际限制</h2>
+<p>已批准布局基于 2026-11-19 单次会话的 6 轮实机证据，跨游戏版本、跨场景（其他水域、多人局）的普遍性未经实测；每次启动的布局都会现场重新解析验证，游戏更新导致不一致时停止并要求重校准。元数据定位扫描存在少量不可读页（已逐页记账并在后续重扫），vtable 字节模式扫描对「恰好存放该指针值的数据区」有理论假阳性（布尔与身份校验兜底）。请按所在游戏、平台与房间规则使用。</p>
+
+<p><a href="main.html">返回文档首页</a></p>
+</body>
+</html>

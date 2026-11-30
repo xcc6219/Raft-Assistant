@@ -1,0 +1,51 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Bobber 定向校准 · RAFT 助手</title>
+<link rel="stylesheet" href="assets/style.css">
+</head>
+<body>
+<nav class="site">
+<a href="main.html">首页</a><a href="usage.html">使用说明</a><a href="memory.html" class="here">定向校准</a><a href="config.html">配置参考</a><a href="optimization.html">数据分析与验证</a><a href="principle-risk.html">原理与边界</a>
+</nav>
+<h1>Bobber 定向校准</h1>
+<p><strong>校准是一次性证据采集，不是每次启动的步骤。</strong>当前已批准 Assembly-CSharp.Bobber 布局（2026-11-19 实测 6 轮核验）。只有游戏更新导致布局变化时才需要重做一次。</p>
+
+<h2>何时需要校准</h2>
+<ul>
+<li><span class="ok">不需要</span>：正常使用、游戏没更新、F8 能正常钓鱼——永远不用碰 F2。</li>
+<li><span class="ok">自动处理</span>：F8 提示布局不符，但重校准 6 轮后发现布局与已批准的一致 → 工具自动更新核验记录，直接可用。</li>
+<li><span class="bad">需要发回</span>：重校准后布局真的变了（游戏大更新）→ 发回 <code>内存特征候选.json</code> 与 <code>运行日志.log</code> 人工核验。</li>
+</ul>
+
+<h2>实际操作</h2>
+<p><strong>手持鱼竿 → F2 等待定位 → F8 试钓 → 看到游戏咬钩提示按 F10。</strong>读取后工具才收竿。等面板下一竿提示再按 F8。初始定位需要约半分钟，请等就绪；F1 可取消。<strong>协议要求：按 F10 前不要自己点鼠标收竿</strong>——字段翻转发自游戏咬钩瞬间，等待期观测（只读、不发输入）已独立确认这一点。</p>
+<p>平静采样首轮全量扫描；后续轮次改为<b>增量点读</b>（毫秒级），只有拿不到相对抛竿前的响应证据（新地址/身份变化/active 0→1）才在同轮立即全量复核，不会把「没扫到新对象」误记成一轮无正样本。</p>
+
+<h2>结果与证据保留</h2>
+<table>
+<thead><tr><th>字段</th><th>含义</th></tr></thead>
+<tbody>
+<tr><td>profile / scan_statistics</td><td>动态解析链、布局、扫描完整性、失败页、上限和取消状态</td></tr>
+<tr><td>initial_objects / trials</td><td>初始化对象；每竿抛竿前、平静、咬钩的原始状态</td></tr>
+<tr><td>observations</td><td>等待时的状态变化和读取时间；不等于人工标签</td></tr>
+<tr><td>comparisons / rejections</td><td>不可读、身份变化、owner 变化、未出现上钩等逐项原因</td></tr>
+<tr><td>candidates / candidate_history</td><td>候选聚合与历史。历史标为 diagnostic_only，不代表当前仍有效</td></tr>
+<tr><td>proposed_validation</td><td>唯一当前 owner 具有足够清楚轮数时生成的待核验描述，approved=false</td></tr>
+<tr><td>auto_validation</td><td>本次会话自动批准尝试的留痕：applied 与依据（或失败原因）</td></tr>
+</tbody>
+</table>
+<p>重新开始校准首次写入前，会把已有根 JSON 按原字节归档到 <code>main/results/calibration_sessions/</code>，并在新 JSON 记录相对路径和 SHA。归档失败则不覆盖原文件。</p>
+
+<h2>自动批准规则</h2>
+<p>六轮证据齐备后，仅当<b>磁盘上当前 validation 仍为 approved 且布局与新证据完全一致</b>时，工具才会把新轮数与 owner 提示写回 <code>config.json</code>（只动 <code>fishing.memory.validation</code> 一个键，原子替换，写入前静态校验、防外部修改）。磁盘上的批准被撤销、布局被改或文件被外部替换时一律拒绝自动写入，保持人工核验流程。JSON 报告的 <code>auto_validation</code> 字段与运行日志均留痕。</p>
+
+<h2>停止与异常</h2>
+<p>初始已失效对象只保留诊断，不会妨碍仍有效对象的观察。部分对象失效记录原因并继续；全部本竿有效对象失效会停止。连续三轮无法得到单一、可归属的字段翻转也会停止。自动停止、失败或 F1 后仍保留校准按键门控；按 F2 明确退出，必要时再按 F2 重开。</p>
+<p>当前仅支持已经过快照核对的 Unity Mono x64 布局。运行时不匹配就保存诊断并退出，不猜偏移、不回退泛扫数值。</p>
+
+<p><a href="main.html">返回文档首页</a></p>
+</body>
+</html>

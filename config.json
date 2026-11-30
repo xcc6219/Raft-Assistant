@@ -1,0 +1,252 @@
+{
+  "hotkeys": {
+    "stop": "F1",
+    "calibration": "F2",
+    "speed_up": "F3",
+    "speed_down": "F4",
+    "e_tap": "F6",
+    "clicker": "F7",
+    "fishing": "F8",
+    "calm": "F9",
+    "bite": "F10",
+    "hud": "F11"
+  },
+  "humanize": {
+    "tap_interval_ms": [
+      220,
+      420
+    ],
+    "key_down_ms": [
+      30,
+      90
+    ],
+    "click_interval_ms": [
+      160,
+      320
+    ],
+    "pause_ms": [
+      400,
+      1400
+    ],
+    "move_step_delay_ms": [
+      12,
+      28
+    ],
+    "fishing_hook_delay_ms": [
+      80,
+      260
+    ],
+    "fishing_recast_delay_ms": [
+      1500,
+      3000
+    ],
+    "machine_step_ms": [
+      350,
+      800
+    ],
+    "slot_settle_ms": [
+      250,
+      450
+    ],
+    "pause_chance": 0.08,
+    "double_tap_chance": 0.03,
+    "move_steps": [
+      2,
+      4
+    ],
+    "break_every_sec": [
+      180,
+      480
+    ],
+    "break_duration_ms": [
+      3000,
+      10000
+    ]
+  },
+  "game_window": {
+    "enabled": true,
+    "process_names": [
+      "Raft"
+    ],
+    "fallback_fullscreen": false
+  },
+  "hotbar": {
+    "slot_width": 0.0292,
+    "slot_gap": 0.0031,
+    "bar_center_x": 0.5,
+    "bar_y_offset": -0.0389,
+    "empty_variance_max": 220
+  },
+  "hotbar_memory": {
+    "enabled": false,
+    "address": 0,
+    "type": "int32",
+    "process_names": [
+      "Raft"
+    ],
+    "signature": {
+      "hex": "",
+      "value_offset": 16
+    }
+  },
+  "e_tap": {
+    "auto_select": {
+      "enabled": false,
+      "templates": [],
+      "slots": [
+        1,
+        2,
+        3,
+        4,
+        5,
+        6,
+        7,
+        8
+      ],
+      "fallback": "none"
+    },
+    "refill": {
+      "enabled": false,
+      "template": {},
+      "backpack": {
+        "open_key": "TAB",
+        "close_key": "ESC",
+        "drag_to_slot": 2,
+        "grid": {
+          "x": 0.3,
+          "y": 0.28,
+          "cols": 5,
+          "rows": 4,
+          "cell": 0.056,
+          "gap": 0.006
+        }
+      },
+      "min_gap_sec": 8
+    },
+    "start_delay_ms": 0
+  },
+  "fishing": {
+    "detect": {
+      "consecutive": 3
+    },
+    "poll_ms": 150,
+    "settle_ms": 1500,
+    "timeout_ms": [
+      18000,
+      25000
+    ],
+    "auto_recast": true,
+    "sync_on_start": true,
+    "pre_cast": {
+      "enabled": true,
+      "slots": [
+        2
+      ],
+      "check_empty": false,
+      "auto_select": {
+        "enabled": true,
+        "hotbar": {
+          "templates": [],
+          "slots": [
+            1,
+            2,
+            3,
+            4,
+            5,
+            6,
+            7,
+            8
+          ]
+        },
+        "backpack": {
+          "enabled": false,
+          "open_key": "TAB",
+          "close_key": "ESC",
+          "drag_to_slot": 2,
+          "grid": {
+            "x": 0.3,
+            "y": 0.28,
+            "cols": 5,
+            "rows": 4,
+            "cell": 0.056,
+            "gap": 0.006
+          }
+        },
+        "fallback": "none",
+        "fallback_slot": 2
+      }
+    },
+    "bait_select": {
+      "enabled": false,
+      "mode": "scan",
+      "templates": [],
+      "scan_region": {
+        "x": 0.3,
+        "y": 0.22,
+        "w": 0.4,
+        "h": 0.56
+      },
+      "scan_step": 4,
+      "rmb_hold_ms": [
+        400,
+        700
+      ],
+      "spot_size": 34,
+      "empty_variance_max": 220,
+      "spots": []
+    },
+    "memory": {
+      "enabled": true,
+      "process_names": [
+        "Raft"
+      ],
+      "validation": {
+        "abi": "unity-mono-x64-validated-v1",
+        "class_name": "Bobber",
+        "assembly": "Assembly-CSharp",
+        "instance_size": 104,
+        "offsets": {
+          "native": 16,
+          "owner": 88,
+          "active": 96,
+          "fish_on_hook": 97,
+          "fish_escaped": 98
+        },
+        "approved": true,
+        "validated_rounds": 6,
+        "owner_hint": {
+          "process_id": 107280,
+          "owner": 2852017824384
+        }
+      }
+    },
+    "after_hook": {
+      "wait_ms": [
+        2500,
+        4000
+      ]
+    }
+  },
+  "hotkey_guard": {
+    "enabled": true,
+    "process_names": [
+      "Raft"
+    ]
+  },
+  "misc": {
+    "clicker_key": "left"
+  },
+  "hud": {
+    "enabled": true,
+    "opacity": 0.85
+  },
+  "debug": {
+    "log_state_changes": true,
+    "show_fishing_diff": true,
+    "show_item_diffs": true,
+    "log_intervention": true
+  },
+  "memory_calibration": {
+    "max_unmatched_rounds": 3
+  }
+}
